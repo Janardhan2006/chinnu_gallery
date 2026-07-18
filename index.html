@@ -40,7 +40,7 @@
     background: linear-gradient(160deg, var(--bg-grad-1), var(--bg-grad-2) 60%, var(--bg-grad-3));
     color: var(--text);
     min-height: 100vh;
-    padding: 32px 20px 60px;
+    padding: 24px 16px 48px;
     transition: background 0.4s ease, color 0.4s ease;
   }
 
@@ -91,7 +91,6 @@
     font-size: 0.95rem;
   }
 
-  /* Search bar */
   .search-wrap{
     max-width: 460px;
     margin: 22px auto 0;
@@ -134,7 +133,6 @@
 
   .no-results.show{ display:block; }
 
-  /* Filter bar */
   .filters{
     display:flex;
     flex-wrap: wrap;
@@ -166,7 +164,6 @@
     box-shadow: 0 6px 18px rgba(108,140,255,0.35);
   }
 
-  /* Gallery grid */
   .gallery{
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -242,7 +239,6 @@
     margin-top: 2px;
   }
 
-  /* Lightbox */
   .lightbox{
     position: fixed;
     inset: 0;
@@ -256,6 +252,7 @@
     pointer-events: none;
     transition: opacity 0.35s ease;
     z-index: 999;
+    padding: 14px;
   }
 
   .lightbox.open{
@@ -265,6 +262,7 @@
 
   .lightbox-content{
     position: relative;
+    width: min(100%, 1000px);
     max-width: 88vw;
     max-height: 84vh;
     display:flex;
@@ -289,6 +287,7 @@
     margin-top: 14px;
     text-align:center;
     color: var(--text);
+    padding-inline: 12px;
   }
 
   .lightbox-caption .cap-tag{
@@ -338,18 +337,52 @@
     color: var(--muted);
   }
 
-  /* Responsive tweaks */
+  @media (min-width: 1024px){
+    body{ padding: 32px 20px 60px; }
+  }
+
+  @media (max-width: 900px){
+    .gallery{
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+    }
+  }
+
   @media (max-width: 700px){
+    body{ padding: 16px 12px 30px; }
+    .top-bar{ justify-content: center; }
+    header{ margin: 14px 0 18px; }
+    .search-wrap{ margin-top: 16px; }
+    .filters{ margin: 16px auto 20px; gap: 8px; }
+    .filter-btn{ padding: 7px 14px; font-size: 0.78rem; }
+
+    .gallery{
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .card:hover{ transform: none; }
+    .card:hover img{ transform: none; filter: none; }
+    .card-overlay{ opacity: 1; background: linear-gradient(to top, rgba(0,0,0,0.62), transparent 70%); }
+
+    .lightbox-content{ max-width: 100%; }
+    .lightbox img{
+      width: 100%;
+      max-width: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+    }
+
     .lightbox-nav.prev{ left: 6px; }
     .lightbox-nav.next{ right: 6px; }
     .lightbox-close{ top: 10px; right: 10px; background: rgba(0,0,0,0.5); }
     .lightbox-nav{ background: rgba(0,0,0,0.5); }
-    .gallery{ grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
   }
 
   @media (max-width: 420px){
     .gallery{ grid-template-columns: repeat(2, 1fr); }
-    .filter-btn{ padding: 6px 14px; font-size: 0.78rem; }
+    .theme-toggle{ width: 100%; justify-content: center; max-width: 280px; }
+    .search-wrap input{ font-size: 0.85rem; }
   }
 </style>
 </head>
@@ -475,7 +508,6 @@
     return matchesCategory && matchesSearch;
   }
 
-  // ---- Render filter buttons ----
   function renderFilters(){
     filtersEl.innerHTML = "";
     categories.forEach(cat => {
@@ -491,7 +523,6 @@
     });
   }
 
-  // ---- Render gallery grid ----
   function renderGallery(){
     galleryEl.innerHTML = "";
     let visibleCount = 0;
@@ -516,7 +547,6 @@
     noResultsEl.classList.toggle("show", visibleCount === 0);
   }
 
-  // ---- Lightbox logic ----
   function getVisibleImages(){
     return images.filter(matchesFilters);
   }
@@ -571,13 +601,11 @@
     if (e.key === "ArrowLeft") showPrev();
   });
 
-  // ---- Search ----
   searchInput.addEventListener("input", (e) => {
     searchTerm = e.target.value;
     renderGallery();
   });
 
-  // ---- Theme toggle ----
   function applyTheme(theme){
     document.body.setAttribute("data-theme", theme);
     if (theme === "light"){
@@ -594,7 +622,6 @@
     applyTheme(current === "dark" ? "light" : "dark");
   });
 
-  // ---- Init ----
   applyTheme("dark");
   renderFilters();
   renderGallery();
